@@ -7,7 +7,7 @@ export default function SpecialOffer() {
       <div className="special-offer-image-box">
         <div className="special-offer-circle"></div>
         <img
-          src="/produc-image-1.jpeg"
+          src="/special-offer-shoe.png"
           alt="Air Jordan edição de colecionador"
           className="special-offer-image"
         />
