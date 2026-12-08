@@ -1,0 +1,55 @@
+.home-page {
+  background-color: #f9f8fe;
+}
+
+.home-trending-section {
+  padding: 0 100px 60px 100px;
+  box-sizing: border-box;
+}
+
+.home-trending-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 12px;
+}
+
+.home-trending-title {
+  font-size: 24px;
+  color: #474747;
+  font-weight: 700;
+  margin: 0;
+}
+
+.home-trending-link {
+  color: #c92071;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.home-trending-link:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 1024px) {
+  .home-trending-section {
+    padding: 0 40px 50px 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-trending-section {
+    padding: 0 20px 40px 20px;
+  }
+
+  .home-trending-title {
+    font-size: 20px;
+  }
+
+  .home-trending-link {
+    font-size: 14px;
+  }
+}

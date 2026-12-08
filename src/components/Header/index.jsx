@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Search, Trash2 } from "lucide-react";
 import Logo from "../Logo";
@@ -9,9 +9,36 @@ import "./Header.css";
 export default function Header() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const cartWrapperRef = useRef(null);
   const navigate = useNavigate();
   const { items, totalCount, totalPrice, removeFromCart, clearCart } =
     useCart();
+
+  useEffect(() => {
+    if (!isCartOpen) return;
+
+    const handleClickOutside = (event) => {
+      if (
+        cartWrapperRef.current &&
+        !cartWrapperRef.current.contains(event.target)
+      ) {
+        setIsCartOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsCartOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isCartOpen]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -46,7 +73,7 @@ export default function Header() {
           <Link to="/login" className="header-login-btn">
             Entrar
           </Link>
-          <div className="header-cart-wrapper">
+          <div className="header-cart-wrapper" ref={cartWrapperRef}>
             <button
               type="button"
               className="header-cart"

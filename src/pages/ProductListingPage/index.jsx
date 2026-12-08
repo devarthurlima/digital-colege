@@ -7,7 +7,8 @@ import "./ProductListingPage.css";
 
 const CATEGORY_LABELS = {
   tenis: "Tênis",
-  camisolas: "Camisolas",
+  camisas: "Camisas",
+  camisolas: "Camisas",
   camisetas: "Camisetas",
   calcas: "Calças",
   bones: "Bonés",

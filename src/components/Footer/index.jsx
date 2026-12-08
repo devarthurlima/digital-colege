@@ -31,7 +31,7 @@ export default function Footer() {
   ];
 
   const infoCategorias = [
-    { text: "Camisolas", link: "/produtos?categoria=camisolas" },
+    { text: "Camisas", link: "/produtos?categoria=camisas" },
     { text: "Calças", link: "/produtos?categoria=calcas" },
     { text: "Bonés", link: "/produtos?categoria=bones" },
     { text: "Auscultadores", link: "/produtos?categoria=headphones" },

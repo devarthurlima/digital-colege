@@ -118,6 +118,7 @@
   top: calc(100% + 14px);
   right: 0;
   width: 315px;
+  max-width: calc(100vw - 32px);
   background-color: #ffffff;
   border-radius: 4px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
@@ -309,6 +310,16 @@
 @media (max-width: 768px) {
   .header-top {
     flex-wrap: wrap;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mini-cart-dropdown {
+    width: min(315px, calc(100vw - 48px));
+    padding: 20px;
   }
 
   .header-search {

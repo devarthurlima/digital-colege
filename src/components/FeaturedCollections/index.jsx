@@ -6,7 +6,7 @@ export default function FeaturedCollections() {
     {
       discount: "30% OFF",
       image: "/collection-1.png",
-      link: "/produtos?categoria=camisolas",
+      link: "/produtos?categoria=camisas",
     },
     {
       discount: "30% OFF",

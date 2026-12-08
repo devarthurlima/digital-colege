@@ -103,3 +103,24 @@
   color: #ffffff;
   opacity: 0.6;
 }
+
+@media (max-width: 1024px) {
+  .footer-container {
+    padding: 48px 40px 24px 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-container {
+    padding: 40px 20px 24px 20px;
+  }
+
+  .footer-content {
+    gap: 32px;
+  }
+
+  .footer-about,
+  .footer-contact {
+    max-width: 100%;
+  }
+}

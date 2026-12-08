@@ -138,4 +138,22 @@ export const products = [
     sizes: ["37", "38", "39", "40", "41"],
     colors: ["#5D5D5D", "#000000"],
   },
+  {
+    id: 9,
+    name: "Puma RS-X - Street",
+    brand: "Puma",
+    category: "Casual",
+    gender: "Unisex",
+    condition: "Novo",
+    ref: "38416719",
+    rating: 4.7,
+    reviews: 58,
+    image: "/product-thumb-4.jpeg",
+    price: 230,
+    priceDiscount: 179.9,
+    description:
+      "Visual moderno com cabedal respirável e entressola macia para uso urbano.",
+    sizes: ["38", "39", "40", "41", "42"],
+    colors: ["#6FEEFF", "#FF6969", "#5D5D5D"],
+  },
 ];

@@ -127,7 +127,39 @@
 }
 
 @media (max-width: 1024px) {
+  .featured-collections-container {
+    padding: 32px 40px;
+  }
+
   .featured-banners-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .featured-collections-container {
+    padding: 24px 20px;
+  }
+
+  .featured-section-title,
+  .featured-categories-title {
+    font-size: 20px;
+  }
+
+  .featured-banners-grid {
+    margin-bottom: 40px;
+  }
+
+  .featured-categories-list {
+    gap: 20px;
+  }
+
+  .category-circle {
+    width: 84px;
+    height: 84px;
+  }
+
+  .category-icon {
+    font-size: 30px;
   }
 }
