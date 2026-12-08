@@ -37,20 +37,25 @@
 }
 
 .gallery-main-view {
-  background-color: #e2e3ff;
+  background-color: transparent;
   border-radius: 4px;
-  height: 480px;
+  width: 100%;
+  max-width: 590px;
+  aspect-ratio: 700 / 570;
+  max-height: 480px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 30px;
+  padding: 0;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
 .active-shoe-image {
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  display: block;
 }
 
 .gallery-thumbs-row {
@@ -61,14 +66,15 @@
 .thumb-card {
   width: 90px;
   height: 75px;
-  background-color: #ffffff;
+  background-color: transparent;
   border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   border: 2px solid transparent;
-  padding: 6px;
+  padding: 0;
+  overflow: hidden;
   box-sizing: border-box;
   transition: border-color 0.2s ease;
 }
@@ -78,9 +84,10 @@
 }
 
 .thumb-card img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .related-products-section {
@@ -130,7 +137,8 @@
   }
 
   .gallery-main-view {
-    height: 380px;
+    max-width: 467px;
+    max-height: 380px;
   }
 
   .buy-box {
@@ -140,7 +148,8 @@
 
 @media (max-width: 600px) {
   .gallery-main-view {
-    height: 280px;
+    max-width: 100%;
+    max-height: 280px;
   }
 
   .thumb-card {
