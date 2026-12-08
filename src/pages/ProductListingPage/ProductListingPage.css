@@ -52,11 +52,32 @@
   box-sizing: border-box;
 }
 
+.filters-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
 .filters-header h3 {
   font-size: 16px;
   font-weight: 700;
   color: #474747;
-  margin: 0 0 12px 0;
+  margin: 0;
+}
+
+.clear-filters-btn {
+  background: transparent;
+  border: none;
+  color: #c92071;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.clear-filters-btn:hover {
+  text-decoration: underline;
 }
 
 .filters-divider {
@@ -67,6 +88,35 @@
 
 .listing-products-area {
   flex: 1;
+}
+
+.listing-empty-state {
+  background-color: #ffffff;
+  border-radius: 4px;
+  padding: 48px 24px;
+  text-align: center;
+  color: #474747;
+}
+
+.listing-empty-state p {
+  font-size: 16px;
+  margin: 0 0 20px 0;
+}
+
+.listing-empty-btn {
+  background-color: #c92071;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.listing-empty-btn:hover {
+  opacity: 0.9;
 }
 
 @media (max-width: 768px) {

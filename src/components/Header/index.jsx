@@ -1,18 +1,24 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Search, Trash2 } from "lucide-react";
 import Logo from "../Logo";
 import miniCart from "../../assets/mini-cart.svg";
+import { useCart } from "../../context/useCart";
 import "./Header.css";
 
 export default function Header() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const navigate = useNavigate();
+  const { items, totalCount, totalPrice, removeFromCart, clearCart } =
+    useCart();
 
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchTerm.trim()) {
       navigate(`/produtos?filter=${encodeURIComponent(searchTerm.trim())}`);
+    } else {
+      navigate("/produtos");
     }
   };
 
@@ -40,9 +46,82 @@ export default function Header() {
           <Link to="/login" className="header-login-btn">
             Entrar
           </Link>
-          <div className="header-cart">
-            <img src={miniCart} alt="Carrinho de Compras" />
-            <span className="cart-badge">2</span>
+          <div className="header-cart-wrapper">
+            <button
+              type="button"
+              className="header-cart"
+              aria-label="Abrir carrinho de compras"
+              onClick={() => setIsCartOpen((prev) => !prev)}
+            >
+              <img src={miniCart} alt="Carrinho de Compras" />
+              {totalCount > 0 && (
+                <span className="cart-badge">{totalCount}</span>
+              )}
+            </button>
+
+            {isCartOpen && (
+              <div className="mini-cart-dropdown">
+                <h4 className="mini-cart-title">Meu Carrinho</h4>
+                <hr className="mini-cart-divider" />
+
+                {items.length === 0 ? (
+                  <p className="mini-cart-empty">Seu carrinho está vazio.</p>
+                ) : (
+                  <>
+                    <ul className="mini-cart-list">
+                      {items.map((item) => (
+                        <li key={item.key} className="mini-cart-item">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="mini-cart-thumb"
+                          />
+                          <div className="mini-cart-info">
+                            <span className="mini-cart-name">{item.name}</span>
+                            <span className="mini-cart-meta">
+                              Tam: {item.size} · Qtd: {item.quantity}
+                            </span>
+                            <span className="mini-cart-price">
+                              ${(item.price * item.quantity).toFixed(2)}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="mini-cart-remove"
+                            aria-label={`Remover ${item.name}`}
+                            onClick={() => removeFromCart(item.key)}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <hr className="mini-cart-divider" />
+                    <div className="mini-cart-total">
+                      <span>Valor total:</span>
+                      <strong>${totalPrice.toFixed(2)}</strong>
+                    </div>
+                    <div className="mini-cart-footer">
+                      <button
+                        type="button"
+                        className="mini-cart-clear"
+                        onClick={clearCart}
+                      >
+                        Esvaziar
+                      </button>
+                      <button
+                        type="button"
+                        className="mini-cart-checkout"
+                        onClick={() => setIsCartOpen(false)}
+                      >
+                        Ver Carrinho
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

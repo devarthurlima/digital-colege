@@ -1,15 +1,37 @@
 import { useState, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import FilterGroup from "../../components/FilterGroup";
 import ProductListing from "../../components/ProductListing";
 import { products } from "../../data/products";
 import "./ProductListingPage.css";
 
+const CATEGORY_LABELS = {
+  tenis: "Tênis",
+  camisolas: "Camisolas",
+  camisetas: "Camisetas",
+  calcas: "Calças",
+  bones: "Bonés",
+  headphones: "Headphones",
+  fones: "Fones",
+};
+
+function normalizeText(value = "") {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 export default function ProductListingPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedGender, setSelectedGender] = useState([]);
   const [selectedCondition, setSelectedCondition] = useState([]);
   const [sortOption, setSortOption] = useState("relevance");
+
+  const filterQuery = (searchParams.get("filter") || "").trim();
+  const categoriaQuery = (searchParams.get("categoria") || "").trim().toLowerCase();
 
   const handleToggle = (item, state, setState) => {
     if (state.includes(item)) {
@@ -19,8 +41,59 @@ export default function ProductListingPage() {
     }
   };
 
+  const hasActiveFilters =
+    Boolean(filterQuery || categoriaQuery) ||
+    selectedBrands.length > 0 ||
+    selectedCategories.length > 0 ||
+    selectedGender.length > 0 ||
+    selectedCondition.length > 0;
+
+  const handleClearFilters = () => {
+    setSelectedBrands([]);
+    setSelectedCategories([]);
+    setSelectedGender([]);
+    setSelectedCondition([]);
+    if (filterQuery || categoriaQuery) {
+      setSearchParams({});
+    }
+  };
+
   const displayedProducts = useMemo(() => {
     let list = [...products];
+
+    if (filterQuery) {
+      const normalizedQuery = normalizeText(filterQuery);
+      list = list.filter((item) => {
+        const searchable = normalizeText(
+          `${item.name} ${item.brand} ${item.category} ${item.gender} ${item.description}`,
+        );
+        return searchable.includes(normalizedQuery);
+      });
+    }
+
+    if (categoriaQuery && categoriaQuery !== "tenis") {
+      const normalizedCat = normalizeText(categoriaQuery);
+      list = list.filter((item) => {
+        const searchable = normalizeText(`${item.category} ${item.name}`);
+        return searchable.includes(normalizedCat);
+      });
+    }
+
+    if (selectedBrands.length > 0) {
+      list = list.filter((item) => selectedBrands.includes(item.brand));
+    }
+
+    if (selectedCategories.length > 0) {
+      list = list.filter((item) => selectedCategories.includes(item.category));
+    }
+
+    if (selectedGender.length > 0) {
+      list = list.filter((item) => selectedGender.includes(item.gender));
+    }
+
+    if (selectedCondition.length > 0) {
+      list = list.filter((item) => selectedCondition.includes(item.condition));
+    }
 
     if (sortOption === "price-asc") {
       list.sort(
@@ -33,14 +106,28 @@ export default function ProductListingPage() {
     }
 
     return list;
-  }, [sortOption]);
+  }, [
+    filterQuery,
+    categoriaQuery,
+    selectedBrands,
+    selectedCategories,
+    selectedGender,
+    selectedCondition,
+    sortOption,
+  ]);
+
+  const resultsTitle = filterQuery
+    ? `Resultados para "${filterQuery}"`
+    : categoriaQuery
+      ? `Resultados para "${CATEGORY_LABELS[categoriaQuery] || categoriaQuery}"`
+      : "Todos os produtos";
 
   return (
     <div className="product-listing-page">
       <div className="listing-header">
         <p className="listing-results-count">
-          <strong>Resultados para "Ténis"</strong> - {displayedProducts.length}{" "}
-          produtos
+          <strong>{resultsTitle}</strong> - {displayedProducts.length}{" "}
+          {displayedProducts.length === 1 ? "produto" : "produtos"}
         </p>
 
         <div className="listing-sort-box">
@@ -61,7 +148,18 @@ export default function ProductListingPage() {
       <div className="listing-body">
         <aside className="filters-sidebar">
           <div className="filters-header">
-            <h3>Filtrar por</h3>
+            <div className="filters-header-top">
+              <h3>Filtrar por</h3>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="clear-filters-btn"
+                  onClick={handleClearFilters}
+                >
+                  Limpar
+                </button>
+              )}
+            </div>
             <hr className="filters-divider" />
           </div>
 
@@ -106,7 +204,20 @@ export default function ProductListingPage() {
         </aside>
 
         <section className="listing-products-area">
-          <ProductListing products={displayedProducts} />
+          {displayedProducts.length > 0 ? (
+            <ProductListing products={displayedProducts} />
+          ) : (
+            <div className="listing-empty-state">
+              <p>Nenhum produto encontrado com os filtros selecionados.</p>
+              <button
+                type="button"
+                className="listing-empty-btn"
+                onClick={handleClearFilters}
+              >
+                Ver todos os produtos
+              </button>
+            </div>
+          )}
         </section>
       </div>
     </div>

@@ -81,7 +81,11 @@ export default function ProductViewPage() {
             Ver todos &rarr;
           </Link>
         </div>
-        <ProductListing products={products.slice(0, 4)} />
+        <ProductListing
+          products={products
+            .filter((item) => item.id !== product.id)
+            .slice(0, 4)}
+        />
       </section>
     </div>
   );

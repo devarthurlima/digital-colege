@@ -1,20 +1,51 @@
 import { useState } from "react";
 import starIcon from "../../assets/star-icon.svg";
+import { useCart } from "../../context/useCart";
 import "./BuyBox.css";
 
 export default function BuyBox({ product }) {
-  const [selectedSize, setSelectedSize] = useState("40");
-  const [selectedColor, setSelectedColor] = useState("#6FEEFF");
+  const { addToCart } = useCart();
 
-  const sizes = ["39", "40", "41", "42", "43"];
-  const colors = ["#6FEEFF", "#FF6969", "#5D5D5D", "#6D70B7"];
+  const sizes = product?.sizes?.length ? product.sizes : ["39", "40", "41", "42", "43"];
+  const colors = product?.colors?.length
+    ? product.colors
+    : ["#6FEEFF", "#FF6969", "#5D5D5D", "#6D70B7"];
+
+  const [sizeChoice, setSizeChoice] = useState({
+    productId: product?.id,
+    value: sizes[0],
+  });
+  const [colorChoice, setColorChoice] = useState({
+    productId: product?.id,
+    value: colors[0],
+  });
+  const [addedFeedback, setAddedFeedback] = useState(false);
 
   if (!product) return null;
+
+  const selectedSize =
+    sizeChoice.productId === product.id && sizes.includes(sizeChoice.value)
+      ? sizeChoice.value
+      : sizes[0];
+
+  const selectedColor =
+    colorChoice.productId === product.id && colors.includes(colorChoice.value)
+      ? colorChoice.value
+      : colors[0];
+
+  const handleBuy = () => {
+    addToCart(product, { size: selectedSize, color: selectedColor });
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1600);
+  };
 
   return (
     <div className="buy-box">
       <h1 className="buy-box-name">{product.name}</h1>
-      <span className="buy-box-ref">Casual | Nike | REF: 38416711</span>
+      <span className="buy-box-ref">
+        {product.category || "Casual"} | {product.brand || "Digital Store"} | REF:{" "}
+        {product.ref || `384167${product.id}`}
+      </span>
 
       <div className="buy-box-rating">
         <div className="buy-box-stars">
@@ -26,9 +57,11 @@ export default function BuyBox({ product }) {
               className="star-icon"
             />
           ))}
-          <span className="rating-score">4.7</span>
+          <span className="rating-score">{product.rating ?? 4.7}</span>
         </div>
-        <span className="rating-reviews">(90 avaliações)</span>
+        <span className="rating-reviews">
+          ({product.reviews ?? 90} avaliações)
+        </span>
       </div>
 
       <div className="buy-box-prices">
@@ -46,11 +79,7 @@ export default function BuyBox({ product }) {
 
       <div className="buy-box-description">
         <h4>Descrição do produto</h4>
-        <p>
-          Confeccionado com materiais duradouros e palmilha ergonómica para
-          máximo conforto no dia a dia. Ideal para quem procura versatilidade e
-          estilo urbano.
-        </p>
+        <p>{product.description}</p>
       </div>
 
       <div className="buy-box-options">
@@ -61,7 +90,9 @@ export default function BuyBox({ product }) {
               key={size}
               type="button"
               className={`size-btn ${selectedSize === size ? "active" : ""}`}
-              onClick={() => setSelectedSize(size)}
+              onClick={() =>
+                setSizeChoice({ productId: product.id, value: size })
+              }
             >
               {size}
             </button>
@@ -76,16 +107,23 @@ export default function BuyBox({ product }) {
             <button
               key={color}
               type="button"
+              aria-label={`Cor ${color}`}
               className={`color-btn ${selectedColor === color ? "active" : ""}`}
               style={{ backgroundColor: color }}
-              onClick={() => setSelectedColor(color)}
+              onClick={() =>
+                setColorChoice({ productId: product.id, value: color })
+              }
             />
           ))}
         </div>
       </div>
 
-      <button type="button" className="buy-box-submit-btn">
-        Comprar
+      <button
+        type="button"
+        className="buy-box-submit-btn"
+        onClick={handleBuy}
+      >
+        {addedFeedback ? "Adicionado ao carrinho!" : "Comprar"}
       </button>
     </div>
   );

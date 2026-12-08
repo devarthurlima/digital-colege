@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Gallery from "../../components/Gallery";
 import FeaturedCollections from "../../components/FeaturedCollections";
 import ProductListing from "../../components/ProductListing";
@@ -62,8 +63,8 @@ export default function HomePage() {
           <h2 style={{ fontSize: "24px", color: "#474747", fontWeight: 700 }}>
             Produtos em alta
           </h2>
-          <a
-            href="/produtos"
+          <Link
+            to="/produtos"
             style={{
               color: "#C92071",
               textDecoration: "none",
@@ -72,7 +73,7 @@ export default function HomePage() {
             }}
           >
             Ver todos &rarr;
-          </a>
+          </Link>
         </div>
         <ProductListing products={products.slice(0, 8)} />
       </main>
