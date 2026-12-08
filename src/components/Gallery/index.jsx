@@ -7,13 +7,15 @@ import "./Gallery.css";
 export default function Gallery({ slides = [] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  const slideCount = slides?.length ?? 0;
+
   useEffect(() => {
-    if (!slides || slides.length === 0) return;
+    if (slideCount === 0) return;
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+      setCurrentIndex((prev) => (prev === slideCount - 1 ? 0 : prev + 1));
     }, 5000);
     return () => clearInterval(interval);
-  }, [slides.length]);
+  }, [slideCount]);
 
   if (!slides || slides.length === 0) return null;
 
