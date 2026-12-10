@@ -1,6 +1,7 @@
 import { useState } from "react";
 import starIcon from "../../assets/star-icon.svg";
 import { useCart } from "../../context/useCart";
+import { formatCurrency } from "../../utils/formatCurrency";
 import "./BuyBox.css";
 
 export default function BuyBox({ product }) {
@@ -68,12 +69,16 @@ export default function BuyBox({ product }) {
         {product.priceDiscount ? (
           <>
             <span className="buy-box-current-price">
-              ${product.priceDiscount}
+              {formatCurrency(product.priceDiscount)}
             </span>
-            <span className="buy-box-old-price">${product.price}</span>
+            <span className="buy-box-old-price">
+              {formatCurrency(product.price)}
+            </span>
           </>
         ) : (
-          <span className="buy-box-current-price">${product.price}</span>
+          <span className="buy-box-current-price">
+            {formatCurrency(product.price)}
+          </span>
         )}
       </div>
 

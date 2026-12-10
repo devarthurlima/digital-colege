@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { formatCurrency } from "../../utils/formatCurrency";
 import "./ProductCard.css";
 
 export default function ProductCard({
@@ -8,16 +9,22 @@ export default function ProductCard({
   price,
   priceDiscount,
   discount,
-  category = "Ténis",
+  category = "",
   product,
 }) {
-  const finalId = product?.id || id;
-  const finalName = product?.name || name;
-  const finalImage = product?.image || image;
-  const finalPrice = product?.price || price;
-  const finalDiscountPrice = product?.priceDiscount || priceDiscount;
-  const finalDiscount = product?.discount || discount;
-  const finalCategory = product?.category || category;
+  const finalId = product?.id ?? id;
+  const finalName = product?.name ?? name;
+  const finalImage = product?.image ?? image;
+  const finalPrice = product?.price ?? price;
+  const finalDiscountPrice = product?.priceDiscount ?? priceDiscount;
+  const finalDiscount = product?.discount ?? discount;
+  const finalCategory =
+    (typeof product?.category === "string"
+      ? product.category
+      : product?.category?.name) ||
+    product?.categories?.[0]?.name ||
+    product?.Categories?.[0]?.name ||
+    category;
 
   return (
     <Link
@@ -33,16 +40,24 @@ export default function ProductCard({
       </div>
 
       <div className="product-card-info">
-        <span className="product-card-category">{finalCategory}</span>
+        {finalCategory && (
+          <span className="product-card-category">{finalCategory}</span>
+        )}
         <h4 className="product-card-title">{finalName}</h4>
         <div className="product-card-prices">
           {finalDiscountPrice ? (
             <>
-              <span className="product-old-price">${finalPrice}</span>
-              <span className="product-current-price">${finalDiscountPrice}</span>
+              <span className="product-card-old-price">
+                {formatCurrency(finalPrice)}
+              </span>
+              <span className="product-card-current-price">
+                {formatCurrency(finalDiscountPrice)}
+              </span>
             </>
           ) : (
-            <span className="product-current-price">${finalPrice}</span>
+            <span className="product-card-current-price">
+              {formatCurrency(finalPrice)}
+            </span>
           )}
         </div>
       </div>

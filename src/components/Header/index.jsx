@@ -4,6 +4,7 @@ import { Search, Trash2 } from "lucide-react";
 import Logo from "../Logo";
 import miniCart from "../../assets/mini-cart.svg";
 import { useCart } from "../../context/useCart";
+import { formatCurrency } from "../../utils/formatCurrency";
 import "./Header.css";
 
 export default function Header() {
@@ -109,7 +110,7 @@ export default function Header() {
                               Tam: {item.size} · Qtd: {item.quantity}
                             </span>
                             <span className="mini-cart-price">
-                              ${(item.price * item.quantity).toFixed(2)}
+                              {formatCurrency(item.price * item.quantity)}
                             </span>
                           </div>
                           <button
@@ -127,7 +128,7 @@ export default function Header() {
                     <hr className="mini-cart-divider" />
                     <div className="mini-cart-total">
                       <span>Valor total:</span>
-                      <strong>${totalPrice.toFixed(2)}</strong>
+                      <strong>{formatCurrency(totalPrice)}</strong>
                     </div>
                     <div className="mini-cart-footer">
                       <button

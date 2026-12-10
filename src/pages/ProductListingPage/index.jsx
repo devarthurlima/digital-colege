@@ -1,9 +1,16 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import FilterGroup from "../../components/FilterGroup";
 import ProductListing from "../../components/ProductListing";
-import { products } from "../../data/products";
+import { fetchProducts, fetchCategories } from "../../services/api";
 import "./ProductListingPage.css";
+
+const FALLBACK_CATEGORY_OPTIONS = [
+  "Esporte e lazer",
+  "Casual",
+  "Utilitário",
+  "Corrida",
+];
 
 const CATEGORY_LABELS = {
   tenis: "Tênis",
@@ -31,8 +38,113 @@ export default function ProductListingPage() {
   const [selectedCondition, setSelectedCondition] = useState([]);
   const [sortOption, setSortOption] = useState("relevance");
 
+  const [categoriesState, setCategoriesState] = useState({
+    loaded: false,
+    items: [],
+    isFallback: false,
+  });
+
   const filterQuery = (searchParams.get("filter") || "").trim();
-  const categoriaQuery = (searchParams.get("categoria") || "").trim().toLowerCase();
+  const categoriaQuery = (searchParams.get("categoria") || "")
+    .trim()
+    .toLowerCase();
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchCategories({}, { signal: controller.signal })
+      .then((res) => {
+        setCategoriesState({
+          loaded: true,
+          items: res.data,
+          isFallback: res.isFallback,
+        });
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          setCategoriesState((prev) => ({ ...prev, loaded: true }));
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const matchedApiCategoryIds = useMemo(() => {
+    if (categoriesState.isFallback || categoriesState.items.length === 0) {
+      return [];
+    }
+
+    const ids = new Set();
+
+    if (categoriaQuery) {
+      const normalizedQuery = normalizeText(categoriaQuery);
+      categoriesState.items.forEach((cat) => {
+        if (
+          normalizeText(cat.slug) === normalizedQuery ||
+          normalizeText(cat.name) === normalizedQuery
+        ) {
+          ids.add(cat.id);
+        }
+      });
+    }
+
+    selectedCategories.forEach((selected) => {
+      const normalizedSel = normalizeText(selected);
+      categoriesState.items.forEach((cat) => {
+        if (
+          normalizeText(cat.name) === normalizedSel ||
+          normalizeText(cat.slug) === normalizedSel
+        ) {
+          ids.add(cat.id);
+        }
+      });
+    });
+
+    return Array.from(ids);
+  }, [categoriesState, categoriaQuery, selectedCategories]);
+
+  const categoryIdsParam = matchedApiCategoryIds.join(",");
+  const requestKey = `${filterQuery}|${categoryIdsParam}`;
+
+  const [productsState, setProductsState] = useState({
+    requestKey: null,
+    items: [],
+    isFallback: false,
+  });
+
+  const isLoadingProducts = productsState.requestKey !== requestKey;
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const params = {
+      match: filterQuery || undefined,
+      category_ids: categoryIdsParam || undefined,
+    };
+
+    fetchProducts(params, { signal: controller.signal })
+      .then((res) => {
+        setProductsState({
+          requestKey,
+          items: res.data,
+          isFallback: res.isFallback,
+        });
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          setProductsState((prev) => ({ ...prev, requestKey }));
+        }
+      });
+
+    return () => controller.abort();
+  }, [requestKey, filterQuery, categoryIdsParam]);
+
+  const categoryFilterOptions = useMemo(() => {
+    if (!categoriesState.isFallback && categoriesState.items.length > 0) {
+      return categoriesState.items.map((cat) => cat.name);
+    }
+    return FALLBACK_CATEGORY_OPTIONS;
+  }, [categoriesState]);
 
   const handleToggle = (item, state, setState) => {
     if (state.includes(item)) {
@@ -60,7 +172,7 @@ export default function ProductListingPage() {
   };
 
   const displayedProducts = useMemo(() => {
-    let list = [...products];
+    let list = [...productsState.items];
 
     if (filterQuery) {
       const normalizedQuery = normalizeText(filterQuery);
@@ -72,7 +184,11 @@ export default function ProductListingPage() {
       });
     }
 
-    if (categoriaQuery && categoriaQuery !== "tenis") {
+    if (
+      categoriaQuery &&
+      (productsState.isFallback || !categoryIdsParam) &&
+      categoriaQuery !== "tenis"
+    ) {
       const normalizedCat = normalizeText(categoriaQuery);
       list = list.filter((item) => {
         const searchable = normalizeText(`${item.category} ${item.name}`);
@@ -85,7 +201,19 @@ export default function ProductListingPage() {
     }
 
     if (selectedCategories.length > 0) {
-      list = list.filter((item) => selectedCategories.includes(item.category));
+      list = list.filter((item) => {
+        if (
+          !productsState.isFallback &&
+          matchedApiCategoryIds.length > 0 &&
+          Array.isArray(item.categoryIds) &&
+          item.categoryIds.length > 0
+        ) {
+          return item.categoryIds.some((cid) =>
+            matchedApiCategoryIds.includes(cid),
+          );
+        }
+        return selectedCategories.includes(item.category);
+      });
     }
 
     if (selectedGender.length > 0) {
@@ -108,8 +236,11 @@ export default function ProductListingPage() {
 
     return list;
   }, [
+    productsState,
     filterQuery,
     categoriaQuery,
+    categoryIdsParam,
+    matchedApiCategoryIds,
     selectedBrands,
     selectedCategories,
     selectedGender,
@@ -117,18 +248,34 @@ export default function ProductListingPage() {
     sortOption,
   ]);
 
+  const categoryTitle = useMemo(() => {
+    if (!categoriaQuery) return "";
+    const apiMatch = categoriesState.items.find(
+      (cat) => normalizeText(cat.slug) === normalizeText(categoriaQuery),
+    );
+    return (
+      apiMatch?.name || CATEGORY_LABELS[categoriaQuery] || categoriaQuery
+    );
+  }, [categoriaQuery, categoriesState.items]);
+
   const resultsTitle = filterQuery
     ? `Resultados para "${filterQuery}"`
     : categoriaQuery
-      ? `Resultados para "${CATEGORY_LABELS[categoriaQuery] || categoriaQuery}"`
+      ? `Resultados para "${categoryTitle}"`
       : "Todos os produtos";
 
   return (
     <div className="product-listing-page">
       <div className="listing-header">
         <p className="listing-results-count">
-          <strong>{resultsTitle}</strong> - {displayedProducts.length}{" "}
-          {displayedProducts.length === 1 ? "produto" : "produtos"}
+          <strong>{resultsTitle}</strong>
+          {!isLoadingProducts && (
+            <>
+              {" "}
+              - {displayedProducts.length}{" "}
+              {displayedProducts.length === 1 ? "produto" : "produtos"}
+            </>
+          )}
         </p>
 
         <div className="listing-sort-box">
@@ -145,6 +292,12 @@ export default function ProductListingPage() {
           </select>
         </div>
       </div>
+
+      {!isLoadingProducts && productsState.isFallback && (
+        <div className="api-fallback-notice" role="status">
+          API indisponível no momento — exibindo catálogo local de demonstração.
+        </div>
+      )}
 
       <div className="listing-body">
         <aside className="filters-sidebar">
@@ -177,7 +330,7 @@ export default function ProductListingPage() {
           <FilterGroup
             title="Categoria"
             inputType="checkbox"
-            options={["Esporte e lazer", "Casual", "Utilitário", "Corrida"]}
+            options={categoryFilterOptions}
             selectedValues={selectedCategories}
             onChange={(val) =>
               handleToggle(val, selectedCategories, setSelectedCategories)
@@ -205,7 +358,12 @@ export default function ProductListingPage() {
         </aside>
 
         <section className="listing-products-area">
-          {displayedProducts.length > 0 ? (
+          {isLoadingProducts ? (
+            <div className="api-loading-box" role="status" aria-live="polite">
+              <div className="api-spinner" />
+              <span>Carregando produtos...</span>
+            </div>
+          ) : displayedProducts.length > 0 ? (
             <ProductListing products={displayedProducts} />
           ) : (
             <div className="listing-empty-state">

@@ -22,6 +22,11 @@
   color: #1f1f1f;
 }
 
+.view-fallback-wrapper {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
 .product-view-main {
   display: flex;
   align-items: flex-start;

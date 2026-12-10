@@ -1,8 +1,11 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Logo from "../Logo";
 import facebookIcon from "../../assets/facebook.svg";
 import instagramIcon from "../../assets/instagram.svg";
 import twitterIcon from "../../assets/twitter.svg";
+import { fetchCategories } from "../../services/api";
+import { fallbackCategories } from "../../data/categories";
 import "./Footer.css";
 
 function FooterInformation({ title, informations }) {
@@ -20,23 +23,38 @@ function FooterInformation({ title, informations }) {
   );
 }
 
-export default function Footer() {
-  const infoIntitucional = [
-    { text: "Sobre a Digital Store", link: "/sobre" },
-    { text: "Segurança", link: "/segurança" },
-    { text: "Lista de Desejos", link: "/wishlist" },
-    { text: "Blog", link: "/blog" },
-    { text: "Trabalhe connosco", link: "/trabalhe-connosco" },
-    { text: "Meus Pedidos", link: "/pedidos" },
-  ];
+const INFO_INSTITUCIONAL = [
+  { text: "Sobre a Digital Store", link: "/sobre" },
+  { text: "Segurança", link: "/segurança" },
+  { text: "Lista de Desejos", link: "/wishlist" },
+  { text: "Blog", link: "/blog" },
+  { text: "Trabalhe connosco", link: "/trabalhe-connosco" },
+  { text: "Meus Pedidos", link: "/pedidos" },
+];
 
-  const infoCategorias = [
-    { text: "Camisas", link: "/produtos?categoria=camisas" },
-    { text: "Calças", link: "/produtos?categoria=calcas" },
-    { text: "Bonés", link: "/produtos?categoria=bones" },
-    { text: "Auscultadores", link: "/produtos?categoria=headphones" },
-    { text: "Ténis", link: "/produtos?categoria=tenis" },
-  ];
+export default function Footer() {
+  const [categories, setCategories] = useState(fallbackCategories);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchCategories({ use_in_menu: true }, { signal: controller.signal })
+      .then((res) => {
+        if (res.data.length > 0) {
+          setCategories(res.data.slice(0, 5));
+        }
+      })
+      .catch(() => {
+        // Mantém fallbackCategories caso a API esteja offline
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const infoCategorias = categories.map((cat) => ({
+    text: cat.name,
+    link: `/produtos?categoria=${encodeURIComponent(cat.slug)}`,
+  }));
 
   return (
     <footer className="footer-container">
@@ -63,7 +81,7 @@ export default function Footer() {
             </a>
           </div>
         </div>
-        <FooterInformation title="Informação" informations={infoIntitucional} />
+        <FooterInformation title="Informação" informations={INFO_INSTITUCIONAL} />
         <FooterInformation title="Categorias" informations={infoCategorias} />
 
         <div className="footer-col footer-contact">

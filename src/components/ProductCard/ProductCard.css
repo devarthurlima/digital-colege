@@ -80,17 +80,18 @@
 .product-card-prices {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
 }
 
 .product-card-old-price {
-  font-size: clamp(16px, 1.4vw, 22px);
+  font-size: clamp(14px, 1.25vw, 18px);
   color: #8f8f8f;
   text-decoration: line-through;
 }
 
 .product-card-current-price {
-  font-size: clamp(16px, 1.4vw, 22px);
+  font-size: clamp(16px, 1.35vw, 20px);
   font-weight: 700;
   color: #1f1f1f;
 }

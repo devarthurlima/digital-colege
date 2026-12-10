@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import BuyBox from "../../components/BuyBox";
 import ProductListing from "../../components/ProductListing";
-import { products } from "../../data/products";
+import { fetchProductById, fetchProducts } from "../../services/api";
 import "./ProductViewPage.css";
 
 const HIGH_RES_GALLERY_IMAGES = [
@@ -13,8 +13,11 @@ const HIGH_RES_GALLERY_IMAGES = [
   "/produc-image-5.jpeg",
 ];
 
-function getProductGalleryImages(productImage) {
-  const mappedMain = productImage?.replace("product-thumb-", "produc-image-");
+function getProductGalleryImages(product) {
+  if (Array.isArray(product?.images) && product.images.length > 0) {
+    return product.images.slice(0, 5);
+  }
+  const mappedMain = product?.image?.replace("product-thumb-", "produc-image-");
   if (mappedMain && HIGH_RES_GALLERY_IMAGES.includes(mappedMain)) {
     return [
       mappedMain,
@@ -27,18 +30,67 @@ function getProductGalleryImages(productImage) {
 export default function ProductViewPage() {
   const { id } = useParams();
 
-  const product =
-    products.find((item) => String(item.id) === String(id)) || products[0];
+  const [detailState, setDetailState] = useState({
+    loadedId: null,
+    product: null,
+    isFallback: false,
+  });
 
-  const galleryImages = getProductGalleryImages(product?.image);
+  const [relatedProducts, setRelatedProducts] = useState([]);
 
   const [selectedThumb, setSelectedThumb] = useState({
     productId: id,
     src: null,
   });
 
+  const isLoading = detailState.loadedId !== id;
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    Promise.all([
+      fetchProductById(id, { signal: controller.signal }),
+      fetchProducts({ limit: 5 }, { signal: controller.signal }),
+    ])
+      .then(([productRes, listRes]) => {
+        setDetailState({
+          loadedId: id,
+          product: productRes.data,
+          isFallback: productRes.isFallback,
+        });
+        setRelatedProducts(
+          listRes.data
+            .filter((item) => String(item.id) !== String(productRes.data?.id))
+            .slice(0, 4),
+        );
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          setDetailState((prev) => ({ ...prev, loadedId: id }));
+        }
+      });
+
+    return () => controller.abort();
+  }, [id]);
+
+  if (isLoading || !detailState.product) {
+    return (
+      <div className="product-view-page">
+        <div className="api-loading-box" role="status" aria-live="polite">
+          <div className="api-spinner" />
+          <span>Carregando detalhes do produto...</span>
+        </div>
+      </div>
+    );
+  }
+
+  const product = detailState.product;
+  const galleryImages = getProductGalleryImages(product);
+
   const activeThumb =
-    selectedThumb.productId === id && selectedThumb.src
+    selectedThumb.productId === id &&
+    selectedThumb.src &&
+    galleryImages.includes(selectedThumb.src)
       ? selectedThumb.src
       : galleryImages[0];
 
@@ -48,6 +100,14 @@ export default function ProductViewPage() {
         <Link to="/">Home</Link> / <Link to="/produtos">Produtos</Link> /{" "}
         <span>{product.name}</span>
       </nav>
+
+      {detailState.isFallback && (
+        <div className="view-fallback-wrapper">
+          <div className="api-fallback-notice" role="status">
+            API indisponível no momento — exibindo dados locais de demonstração.
+          </div>
+        </div>
+      )}
 
       <section className="product-view-main">
         <div className="product-view-gallery">
@@ -81,11 +141,7 @@ export default function ProductViewPage() {
             Ver todos &rarr;
           </Link>
         </div>
-        <ProductListing
-          products={products
-            .filter((item) => item.id !== product.id)
-            .slice(0, 4)}
-        />
+        <ProductListing products={relatedProducts} />
       </section>
     </div>
   );
