@@ -7,7 +7,34 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_URL || DEFAULT_API_URL
 ).replace(/\/+$/, "");
 
-let cachedCategoryMap = null;
+const KNOWN_BRANDS = [
+  { label: "Adidas", patterns: ["adidas"] },
+  { label: "Balenciaga", patterns: ["balenciaga"] },
+  { label: "K-Swiss", patterns: ["k-swiss", "k swiss", "kswiss"] },
+  { label: "Nike", patterns: ["nike", "air jordan", "jordan"] },
+  { label: "Puma", patterns: ["puma"] },
+  { label: "Supreme", patterns: ["supreme"] },
+  { label: "Beats", patterns: ["beats"] },
+  { label: "Converse", patterns: ["converse", "all star"] },
+  { label: "Vans", patterns: ["vans"] },
+  { label: "New Balance", patterns: ["new balance"] },
+];
+
+function inferBrand(raw) {
+  if (typeof raw?.brand === "string" && raw.brand.trim()) {
+    return raw.brand.trim();
+  }
+  const haystack = `${raw?.name || ""} ${raw?.description || ""}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const matched = KNOWN_BRANDS.find((entry) =>
+    entry.patterns.some((pattern) => haystack.includes(pattern)),
+  );
+
+  return matched ? matched.label : "";
+}
 
 function slugify(value = "") {
   return value
@@ -43,6 +70,8 @@ function resolveImageUrl(path) {
   }
   return `${API_BASE_URL.replace(/\/v1$/, "")}/${path.replace(/^\/+/, "")}`;
 }
+
+let cachedCategoryMap = null;
 
 export function normalizeCategory(raw) {
   const name = raw?.name || "Categoria";
@@ -128,7 +157,7 @@ export function normalizeProduct(raw, categoryMap = null) {
     id: raw?.id,
     name: raw?.name || "Produto Digital Store",
     slug: raw?.slug || slugify(raw?.name || ""),
-    brand: raw?.brand || "Digital Store",
+    brand: inferBrand(raw),
     category: categoryName,
     categoryIds,
     gender: raw?.gender || "Unisex",

@@ -5,6 +5,14 @@ import ProductListing from "../../components/ProductListing";
 import { fetchProducts, fetchCategories } from "../../services/api";
 import "./ProductListingPage.css";
 
+const DEFAULT_BRAND_OPTIONS = [
+  "Adidas",
+  "Balenciaga",
+  "K-Swiss",
+  "Nike",
+  "Puma",
+];
+
 const FALLBACK_CATEGORY_OPTIONS = [
   "Esporte e lazer",
   "Casual",
@@ -145,6 +153,38 @@ export default function ProductListingPage() {
     return () => controller.abort();
   }, [requestKey, filterQuery, categoryIdsParam, sortParam]);
 
+  const [catalogBrands, setCatalogBrands] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchProducts({}, { signal: controller.signal })
+      .then((res) => {
+        const detected = Array.from(
+          new Set(
+            res.data
+              .map((item) => item.brand)
+              .filter((brand) => typeof brand === "string" && brand.trim()),
+          ),
+        ).sort((a, b) => a.localeCompare(b, "pt-BR"));
+        if (detected.length > 0) {
+          setCatalogBrands(detected);
+        }
+      })
+      .catch(() => {
+        // Mantém DEFAULT_BRAND_OPTIONS caso abortado ou falhe
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const brandFilterOptions = useMemo(() => {
+    const base =
+      catalogBrands.length > 0 ? catalogBrands : DEFAULT_BRAND_OPTIONS;
+    const merged = Array.from(new Set([...base, ...selectedBrands]));
+    return merged.sort((a, b) => a.localeCompare(b, "pt-BR"));
+  }, [catalogBrands, selectedBrands]);
+
   const categoryFilterOptions = useMemo(() => {
     if (!categoriesState.isFallback && categoriesState.items.length > 0) {
       return categoriesState.items.map((cat) => cat.name);
@@ -210,7 +250,21 @@ export default function ProductListingPage() {
     }
 
     if (selectedBrands.length > 0) {
-      list = list.filter((item) => selectedBrands.includes(item.brand));
+      list = list.filter((item) => {
+        const searchable = normalizeText(
+          `${item.brand || ""} ${item.name || ""} ${item.description || ""}`,
+        );
+        const compactSearchable = searchable.replace(/[-\s]/g, "");
+
+        return selectedBrands.some((brand) => {
+          const normalizedBrand = normalizeText(brand);
+          const compactBrand = normalizedBrand.replace(/[-\s]/g, "");
+          return (
+            searchable.includes(normalizedBrand) ||
+            compactSearchable.includes(compactBrand)
+          );
+        });
+      });
     }
 
     if (selectedCategories.length > 0) {
@@ -333,7 +387,7 @@ export default function ProductListingPage() {
           <FilterGroup
             title="Marca"
             inputType="checkbox"
-            options={["Adidas", "Balenciaga", "K-Swiss", "Nike", "Puma"]}
+            options={brandFilterOptions}
             selectedValues={selectedBrands}
             onChange={(val) =>
               handleToggle(val, selectedBrands, setSelectedBrands)
