@@ -12,7 +12,7 @@ const HOME_SLIDES = [
     subtitle: "Melhores ofertas personalizadas",
     title: "Queima de estoque Nike 🔥",
     description:
-      "Consequat culpa exercitation mollit nisi excepteur do do tempor laboris eiusmod irure consectetur.",
+      "Garanta modelos selecionados da Nike com descontos especiais por tempo limitado e frete grátis para todo o Brasil.",
     buttonText: "Aproveitar Oferta",
     link: "/produtos",
     image: "/home-slide-1.jpeg",
@@ -30,7 +30,7 @@ const HOME_SLIDES = [
     subtitle: "Edição de Colecionador",
     title: "Sneakers em Destaque ✨",
     description:
-      "Modelos icónicos selecionados para levar o seu estilo diário ao próximo nível.",
+      "Modelos icônicos selecionados para levar o seu estilo diário ao próximo nível.",
     buttonText: "Aproveitar Oferta",
     link: "/produtos",
     image: "/home-slide-3.jpeg",
@@ -39,7 +39,7 @@ const HOME_SLIDES = [
     subtitle: "Tendências Urbanas",
     title: "Conforto & Performance 👟",
     description:
-      "Tecnologia de amortecimento de topo combinada com um design pensado para as ruas.",
+      "Tecnologia de amortecimento de ponta combinada com um design pensado para as ruas.",
     buttonText: "Aproveitar Oferta",
     link: "/produtos",
     image: "/home-slide-4.jpeg",

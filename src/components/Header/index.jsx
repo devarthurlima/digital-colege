@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Search, Trash2 } from "lucide-react";
+import { Search, Trash2, Plus, Minus, LogOut } from "lucide-react";
 import Logo from "../Logo";
 import miniCart from "../../assets/mini-cart.svg";
+import { useAuth } from "../../context/useAuth";
 import { useCart } from "../../context/useCart";
 import { formatCurrency } from "../../utils/formatCurrency";
 import "./Header.css";
@@ -12,8 +13,17 @@ export default function Header() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const cartWrapperRef = useRef(null);
   const navigate = useNavigate();
-  const { items, totalCount, totalPrice, removeFromCart, clearCart } =
-    useCart();
+  const { user, logout } = useAuth();
+  const {
+    items,
+    totalCount,
+    totalPrice,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+  } = useCart();
+
+  const displayFirstName = user?.name ? user.name.split(" ")[0] : "";
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -68,12 +78,31 @@ export default function Header() {
           </button>
         </form>
         <div className="header-actions">
-          <Link to="/cadastro" className="header-register-link">
-            Cadastre-se
-          </Link>
-          <Link to="/login" className="header-login-btn">
-            Entrar
-          </Link>
+          {user ? (
+            <div className="header-user-menu">
+              <span className="header-user-greeting" title={user.email}>
+                Olá, <strong>{displayFirstName}</strong>
+              </span>
+              <button
+                type="button"
+                className="header-logout-btn"
+                onClick={logout}
+                aria-label="Sair da conta"
+              >
+                <LogOut size={15} />
+                <span>Sair</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              <Link to="/cadastro" className="header-register-link">
+                Cadastre-se
+              </Link>
+              <Link to="/login" className="header-login-btn">
+                Entrar
+              </Link>
+            </>
+          )}
           <div className="header-cart-wrapper" ref={cartWrapperRef}>
             <button
               type="button"
@@ -107,11 +136,30 @@ export default function Header() {
                           <div className="mini-cart-info">
                             <span className="mini-cart-name">{item.name}</span>
                             <span className="mini-cart-meta">
-                              Tam: {item.size} · Qtd: {item.quantity}
+                              Tam: {item.size}
                             </span>
-                            <span className="mini-cart-price">
-                              {formatCurrency(item.price * item.quantity)}
-                            </span>
+                            <div className="mini-cart-price-row">
+                              <span className="mini-cart-price">
+                                {formatCurrency(item.price * item.quantity)}
+                              </span>
+                              <div className="mini-cart-qty">
+                                <button
+                                  type="button"
+                                  aria-label={`Diminuir quantidade de ${item.name}`}
+                                  onClick={() => updateQuantity(item.key, -1)}
+                                >
+                                  <Minus size={12} />
+                                </button>
+                                <span>{item.quantity}</span>
+                                <button
+                                  type="button"
+                                  aria-label={`Aumentar quantidade de ${item.name}`}
+                                  onClick={() => updateQuantity(item.key, 1)}
+                                >
+                                  <Plus size={12} />
+                                </button>
+                              </div>
+                            </div>
                           </div>
                           <button
                             type="button"
@@ -138,13 +186,13 @@ export default function Header() {
                       >
                         Esvaziar
                       </button>
-                      <button
-                        type="button"
+                      <Link
+                        to="/carrinho"
                         className="mini-cart-checkout"
                         onClick={() => setIsCartOpen(false)}
                       >
                         Ver Carrinho
-                      </button>
+                      </Link>
                     </div>
                   </>
                 )}
@@ -172,7 +220,7 @@ export default function Header() {
           Produtos
         </NavLink>
         <NavLink
-          to="/sobre"
+          to="/categorias"
           className={({ isActive }) =>
             isActive ? "nav-link active" : "nav-link"
           }
@@ -180,7 +228,7 @@ export default function Header() {
           Categorias
         </NavLink>
         <NavLink
-          to="/contato"
+          to="/meus-pedidos"
           className={({ isActive }) =>
             isActive ? "nav-link active" : "nav-link"
           }

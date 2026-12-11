@@ -186,7 +186,19 @@ async function getCategoryNameMap(signal) {
   }
 }
 
-async function apiRequest(endpoint, { params, signal, timeoutMs = 4500 } = {}) {
+class ApiHttpError extends Error {
+  constructor(status, message, data = null) {
+    super(message);
+    this.name = "ApiHttpError";
+    this.status = status;
+    this.data = data;
+  }
+}
+
+async function apiRequest(
+  endpoint,
+  { method = "GET", params, body, token, signal, timeoutMs = 4500 } = {},
+) {
   const url = new URL(`${API_BASE_URL}${endpoint}`);
 
   if (params) {
@@ -209,26 +221,73 @@ async function apiRequest(endpoint, { params, signal, timeoutMs = 4500 } = {}) {
     signal.addEventListener("abort", onExternalAbort, { once: true });
   }
 
+  const headers = {
+    Accept: "application/json",
+  };
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   try {
     const response = await fetch(url.toString(), {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-      },
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
 
-    if (!response.ok) {
-      throw new Error(`Erro na API (${response.status}): ${response.statusText}`);
+    const text = await response.text();
+    let parsed = null;
+    if (text) {
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = text;
+      }
     }
 
-    return await response.json();
+    if (!response.ok) {
+      const apiMessage =
+        (parsed && typeof parsed === "object" && (parsed.message || parsed.error)) ||
+        `Erro na API (${response.status}): ${response.statusText}`;
+      throw new ApiHttpError(response.status, apiMessage, parsed);
+    }
+
+    return parsed;
   } finally {
     clearTimeout(timeoutId);
     if (signal) {
       signal.removeEventListener("abort", onExternalAbort);
     }
   }
+}
+
+function decodeJwtPayload(token) {
+  if (!token || typeof token !== "string") return null;
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return null;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = decodeURIComponent(
+      atob(base64)
+        .split("")
+        .map((c) => `%${`00${c.charCodeAt(0).toString(16)}`.slice(-2)}`)
+        .join(""),
+    );
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+function formatNameFromEmail(email = "") {
+  const prefix = email.split("@")[0] || "Cliente";
+  return prefix.charAt(0).toUpperCase() + prefix.slice(1);
 }
 
 export async function fetchProducts(params = {}, options = {}) {
@@ -349,6 +408,129 @@ export async function fetchCategories(params = {}, options = {}) {
     return {
       data: fallbackCategories,
       total: fallbackCategories.length,
+      isFallback: true,
+      error: error instanceof Error ? error.message : "API indisponível",
+    };
+  }
+}
+
+export async function loginUser({ email, password }, options = {}) {
+  try {
+    const payload = await apiRequest("/user/token", {
+      method: "POST",
+      body: { email, password },
+      signal: options.signal,
+    });
+
+    const token = payload?.token || payload?.access_token || "";
+    const jwtClaims = decodeJwtPayload(token);
+    const apiUser = payload?.user || {};
+    const firstName =
+      apiUser.firstname ||
+      apiUser.name ||
+      jwtClaims?.firstname ||
+      jwtClaims?.name ||
+      formatNameFromEmail(email);
+    const fullName = apiUser.surname
+      ? `${firstName} ${apiUser.surname}`.trim()
+      : firstName;
+
+    return {
+      user: {
+        id: apiUser.id ?? jwtClaims?.id ?? null,
+        name: fullName,
+        email: apiUser.email || jwtClaims?.email || email,
+        token,
+        isOffline: false,
+      },
+      isFallback: false,
+      error: null,
+    };
+  } catch (error) {
+    if (options.signal?.aborted) {
+      throw error;
+    }
+
+    // Erros 4xx vindos da API (credenciais inválidas, etc.) devem ser exibidos ao usuário
+    if (error instanceof ApiHttpError && error.status >= 400 && error.status < 500) {
+      throw error;
+    }
+
+    // Fallback gracioso caso o back-end esteja offline/indisponível
+    return {
+      user: {
+        id: null,
+        name: formatNameFromEmail(email),
+        email,
+        token: null,
+        isOffline: true,
+      },
+      isFallback: true,
+      error: error instanceof Error ? error.message : "API indisponível",
+    };
+  }
+}
+
+export async function registerUser(
+  { firstname, surname, email, password, confirmPassword },
+  options = {},
+) {
+  try {
+    const payload = await apiRequest("/user", {
+      method: "POST",
+      body: {
+        firstname,
+        surname,
+        email,
+        password,
+        confirmPassword,
+      },
+      signal: options.signal,
+    });
+
+    const fullName = `${firstname} ${surname}`.trim();
+
+    // Tenta obter token automaticamente após o cadastro bem-sucedido
+    let token = payload?.token || null;
+    if (!token) {
+      try {
+        const loginRes = await loginUser({ email, password }, options);
+        token = loginRes.user?.token || null;
+      } catch {
+        // Cadastro concluído mesmo se o token automático não for retornado
+      }
+    }
+
+    return {
+      user: {
+        id: payload?.id ?? payload?.user?.id ?? null,
+        name: fullName || formatNameFromEmail(email),
+        email,
+        token,
+        isOffline: false,
+      },
+      isFallback: false,
+      error: null,
+    };
+  } catch (error) {
+    if (options.signal?.aborted) {
+      throw error;
+    }
+
+    if (error instanceof ApiHttpError && error.status >= 400 && error.status < 500) {
+      throw error;
+    }
+
+    const fullName = `${firstname} ${surname}`.trim();
+
+    return {
+      user: {
+        id: null,
+        name: fullName || formatNameFromEmail(email),
+        email,
+        token: null,
+        isOffline: true,
+      },
       isFallback: true,
       error: error instanceof Error ? error.message : "API indisponível",
     };

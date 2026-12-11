@@ -1,0 +1,128 @@
+.auth-page {
+  background: linear-gradient(180deg, #b5b6f2 0%, #efefff 100%);
+  padding: 60px 20px;
+  min-height: 62vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  background-color: #ffffff;
+  border-radius: 6px;
+  padding: 36px 32px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+.auth-card h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f1f1f;
+  margin: 0 0 10px 0;
+}
+
+.auth-subtitle {
+  font-size: 14px;
+  color: #474747;
+  margin: 0 0 24px 0;
+}
+
+.auth-subtitle a {
+  color: #c92071;
+  font-weight: 600;
+}
+
+.auth-error-banner {
+  background-color: #ffecef;
+  border: 1px solid #ee4266;
+  color: #a11535;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.auth-success-banner {
+  background-color: #e8f8ee;
+  border: 1px solid #52ca76;
+  color: #1f6b3c;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-name-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-field span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #474747;
+}
+
+.auth-field input {
+  height: 48px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background-color: #f5f5f5;
+  padding: 0 16px;
+  font-size: 15px;
+  color: #1f1f1f;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.auth-field input:focus {
+  border-color: #c92071;
+  background-color: #ffffff;
+}
+
+.auth-submit-btn {
+  margin-top: 6px;
+  height: 48px;
+  background-color: #c92071;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.auth-submit-btn:hover {
+  opacity: 0.92;
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .auth-name-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -25,11 +25,11 @@ function FooterInformation({ title, informations }) {
 
 const INFO_INSTITUCIONAL = [
   { text: "Sobre a Digital Store", link: "/sobre" },
-  { text: "Segurança", link: "/segurança" },
+  { text: "Segurança", link: "/seguranca" },
   { text: "Lista de Desejos", link: "/wishlist" },
   { text: "Blog", link: "/blog" },
-  { text: "Trabalhe connosco", link: "/trabalhe-connosco" },
-  { text: "Meus Pedidos", link: "/pedidos" },
+  { text: "Trabalhe conosco", link: "/trabalhe-conosco" },
+  { text: "Meus Pedidos", link: "/meus-pedidos" },
 ];
 
 export default function Footer() {
@@ -62,7 +62,7 @@ export default function Footer() {
         <div className="footer-col footer-about">
           <Logo white />
           <p className="footer-description">
-            A sua loja definitiva de calçado e vestuário urbano. Qualidade,
+            A sua loja definitiva de calçados e vestuário urbano. Qualidade,
             conforto e autenticidade para o seu dia a dia.
           </p>
           <div className="footer-socials">
@@ -85,7 +85,7 @@ export default function Footer() {
         <FooterInformation title="Categorias" informations={infoCategorias} />
 
         <div className="footer-col footer-contact">
-          <h3 className="footer-title">Contactos</h3>
+          <h3 className="footer-title">Contato</h3>
           <p>
             Av. Santos Dumont, 1510 - 1 andar - Aldeota, Fortaleza - CE,
             60150-161

@@ -19,9 +19,9 @@ export default function SpecialOffer() {
           Air Jordan edição de colecionador
         </h2>
         <p className="special-offer-description">
-          Consectetur elit eiusmod non cillum dolor laboris quis minim
-          incididunt nulla velit minim. Deserunt ullamco tempor mollit nostrud
-          magna anim sint qui velit non.
+          Uma edição limitada com acabamento premium em couro e camurça,
+          amortecimento clássico e visual marcante para colecionadores e fãs do
+          streetwear.
         </p>
         <Link to="/produtos" className="special-offer-btn">
           Ver Oferta

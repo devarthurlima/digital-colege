@@ -10,6 +10,10 @@ const FALLBACK_CATEGORY_OPTIONS = [
   "Casual",
   "Utilitário",
   "Corrida",
+  "Camisas",
+  "Calças",
+  "Bonés",
+  "Headphones",
 ];
 
 const CATEGORY_LABELS = {
@@ -104,7 +108,8 @@ export default function ProductListingPage() {
   }, [categoriesState, categoriaQuery, selectedCategories]);
 
   const categoryIdsParam = matchedApiCategoryIds.join(",");
-  const requestKey = `${filterQuery}|${categoryIdsParam}`;
+  const sortParam = sortOption !== "relevance" ? sortOption : undefined;
+  const requestKey = `${filterQuery}|${categoryIdsParam}|${sortOption}`;
 
   const [productsState, setProductsState] = useState({
     requestKey: null,
@@ -120,6 +125,7 @@ export default function ProductListingPage() {
     const params = {
       match: filterQuery || undefined,
       category_ids: categoryIdsParam || undefined,
+      sort: sortParam,
     };
 
     fetchProducts(params, { signal: controller.signal })
@@ -137,7 +143,7 @@ export default function ProductListingPage() {
       });
 
     return () => controller.abort();
-  }, [requestKey, filterQuery, categoryIdsParam]);
+  }, [requestKey, filterQuery, categoryIdsParam, sortParam]);
 
   const categoryFilterOptions = useMemo(() => {
     if (!categoriesState.isFallback && categoriesState.items.length > 0) {
@@ -184,15 +190,22 @@ export default function ProductListingPage() {
       });
     }
 
-    if (
-      categoriaQuery &&
-      (productsState.isFallback || !categoryIdsParam) &&
-      categoriaQuery !== "tenis"
-    ) {
+    if (categoriaQuery && (productsState.isFallback || !categoryIdsParam)) {
       const normalizedCat = normalizeText(categoriaQuery);
+      const aliasMap = {
+        camisetas: "camisas",
+        camisolas: "camisas",
+        fones: "headphones",
+        auscultadores: "headphones",
+      };
+      const targetSlug = aliasMap[normalizedCat] || normalizedCat;
+
       list = list.filter((item) => {
+        if (item.categorySlug && normalizeText(item.categorySlug) === targetSlug) {
+          return true;
+        }
         const searchable = normalizeText(`${item.category} ${item.name}`);
-        return searchable.includes(normalizedCat);
+        return searchable.includes(targetSlug);
       });
     }
 
@@ -224,11 +237,11 @@ export default function ProductListingPage() {
       list = list.filter((item) => selectedCondition.includes(item.condition));
     }
 
-    if (sortOption === "price-asc") {
+    if (sortOption === "price_asc") {
       list.sort(
         (a, b) => (a.priceDiscount || a.price) - (b.priceDiscount || b.price),
       );
-    } else if (sortOption === "price-desc") {
+    } else if (sortOption === "price_desc") {
       list.sort(
         (a, b) => (b.priceDiscount || b.price) - (a.priceDiscount || a.price),
       );
@@ -287,8 +300,8 @@ export default function ProductListingPage() {
             onChange={(e) => setSortOption(e.target.value)}
           >
             <option value="relevance">Mais relevantes</option>
-            <option value="price-asc">Menor preço</option>
-            <option value="price-desc">Maior preço</option>
+            <option value="price_asc">Menor preço</option>
+            <option value="price_desc">Maior preço</option>
           </select>
         </div>
       </div>

@@ -18,7 +18,7 @@ const COLLECTION_BANNERS = [
   {
     discount: "30% OFF",
     image: "/collection-3.png",
-    link: "/produtos?categoria=fones",
+    link: "/produtos?categoria=headphones",
   },
 ];
 

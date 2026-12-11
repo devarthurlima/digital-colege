@@ -37,9 +37,11 @@ Este front-end consome a API REST do repositório **[digital-store-api](https://
 
 | Endpoint | Uso no Front-end |
 | :--- | :--- |
-| `GET /product/search` | Listagem de produtos em alta na Home, catálogo com busca/filtros (`match`, `category_ids`, `limit`) na `ProductListingPage` e recomendados na `ProductViewPage`. |
+| `GET /product/search` | Listagem de produtos em alta na Home, catálogo com busca/filtros/ordenação (`match`, `category_ids`, `sort`, `limit`) na `ProductListingPage` e recomendados na `ProductViewPage`. |
 | `GET /product/:id` | Detalhes, imagens e variações de tamanho/cor do produto na `ProductViewPage`. |
-| `GET /category/search` | Categorias em destaque (`FeaturedCollections`), links de categorias do rodapé (`Footer`) e opções de filtro na `ProductListingPage`. |
+| `GET /category/search` | Categorias em destaque (`FeaturedCollections`), links de categorias do rodapé (`Footer`), página `/categorias` e opções de filtro na `ProductListingPage`. |
+| `POST /user/token` | Autenticação de usuário na página `/login` (com persistência de sessão e fallback offline). |
+| `POST /user` | Cadastro de novo usuário na página `/cadastro` (com fallback offline). |
 
 ### Fallback offline
 Caso o servidor da API não esteja em execução ou retorne erro de rede/HTTP, os serviços em `src/services/api.js` capturam a falha automaticamente (com timeout configurado) e exibem os dados locais de demonstração com um aviso discreto na tela, evitando que a aplicação quebre.
