@@ -236,7 +236,7 @@ export const products = [
   {
     id: 11,
     name: "Boné Street Classic",
-    brand: "Puma",
+    brand: "Outra",
     category: "Bonés",
     categorySlug: "bones",
     gender: "Unisex",
