@@ -118,17 +118,21 @@ export default function ProductViewPage() {
               className="active-shoe-image"
             />
           </div>
-          <div className="gallery-thumbs-row">
-            {galleryImages.map((imgSrc, index) => (
-              <div
-                key={index}
-                className={`thumb-card ${activeThumb === imgSrc ? "active" : ""}`}
-                onClick={() => setSelectedThumb({ productId: id, src: imgSrc })}
-              >
-                <img src={imgSrc} alt={`Miniatura ${index + 1}`} />
-              </div>
-            ))}
-          </div>
+          {galleryImages.length > 1 && (
+            <div className="gallery-thumbs-row">
+              {galleryImages.map((imgSrc, index) => (
+                <div
+                  key={index}
+                  className={`thumb-card ${activeThumb === imgSrc ? "active" : ""}`}
+                  onClick={() =>
+                    setSelectedThumb({ productId: id, src: imgSrc })
+                  }
+                >
+                  <img src={imgSrc} alt={`Miniatura ${index + 1}`} />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <BuyBox product={product} />
