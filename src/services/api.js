@@ -42,7 +42,31 @@ function inferBrand(raw) {
   return matched ? matched.label : "";
 }
 
-function inferGender(raw) {
+function slugify(value = "") {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+function findLocalProductMatch(raw) {
+  const rawSlug = slugify(raw?.slug || "");
+  const rawNameSlug = slugify(raw?.name || "");
+
+  return (
+    fallbackProducts.find((item) => {
+      const itemSlug = slugify(item.slug || item.name || "");
+      return (
+        (rawSlug && itemSlug === rawSlug) ||
+        (rawNameSlug && itemSlug === rawNameSlug)
+      );
+    }) || null
+  );
+}
+
+function inferGender(raw, localMatch = null) {
   const rawGender = raw?.gender || raw?.genero;
   if (typeof rawGender === "string" && rawGender.trim()) {
     const normalized = rawGender
@@ -60,6 +84,10 @@ function inferGender(raw) {
       return "Unisex";
     }
     return rawGender.trim();
+  }
+
+  if (localMatch?.gender) {
+    return localMatch.gender;
   }
 
   const haystack = `${raw?.name || ""} ${raw?.description || ""}`
@@ -86,13 +114,28 @@ function inferGender(raw) {
   return "Unisex";
 }
 
-function slugify(value = "") {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
+function inferCondition(raw, localMatch = null) {
+  const rawCondition = raw?.condition || raw?.estado;
+  if (typeof rawCondition === "string" && rawCondition.trim()) {
+    const normalized = rawCondition
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    if (normalized === "usado" || normalized === "used") {
+      return "Usado";
+    }
+    if (normalized === "novo" || normalized === "new") {
+      return "Novo";
+    }
+    return rawCondition.trim();
+  }
+
+  if (localMatch?.condition) {
+    return localMatch.condition;
+  }
+
+  return "Novo";
 }
 
 function parseOptionValues(values) {
@@ -202,6 +245,7 @@ export function normalizeProduct(raw, categoryMap = null) {
       : "";
 
   const categoryName = directCategoryName || mappedCategoryName;
+  const localMatch = findLocalProductMatch(raw);
 
   return {
     id: raw?.id,
@@ -210,8 +254,8 @@ export function normalizeProduct(raw, categoryMap = null) {
     brand: inferBrand(raw),
     category: categoryName,
     categoryIds,
-    gender: inferGender(raw),
-    condition: raw?.condition || "Novo",
+    gender: inferGender(raw, localMatch),
+    condition: inferCondition(raw, localMatch),
     ref: raw?.ref || raw?.slug || String(raw?.id ?? ""),
     rating: raw?.rating ?? 4.7,
     reviews: raw?.reviews ?? 90,
