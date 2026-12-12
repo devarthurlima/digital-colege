@@ -42,6 +42,50 @@ function inferBrand(raw) {
   return matched ? matched.label : "";
 }
 
+function inferGender(raw) {
+  const rawGender = raw?.gender || raw?.genero;
+  if (typeof rawGender === "string" && rawGender.trim()) {
+    const normalized = rawGender
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    if (normalized === "masculino" || normalized === "male" || normalized === "men") {
+      return "Masculino";
+    }
+    if (normalized === "feminino" || normalized === "female" || normalized === "women") {
+      return "Feminino";
+    }
+    if (normalized === "unisex" || normalized === "unissex") {
+      return "Unisex";
+    }
+    return rawGender.trim();
+  }
+
+  const haystack = `${raw?.name || ""} ${raw?.description || ""}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  if (
+    matchesWholeWord(haystack, "feminino") ||
+    matchesWholeWord(haystack, "feminina") ||
+    matchesWholeWord(haystack, "women")
+  ) {
+    return "Feminino";
+  }
+
+  if (
+    matchesWholeWord(haystack, "masculino") ||
+    matchesWholeWord(haystack, "masculina") ||
+    matchesWholeWord(haystack, "men")
+  ) {
+    return "Masculino";
+  }
+
+  return "Unisex";
+}
+
 function slugify(value = "") {
   return value
     .toLowerCase()
@@ -166,7 +210,7 @@ export function normalizeProduct(raw, categoryMap = null) {
     brand: inferBrand(raw),
     category: categoryName,
     categoryIds,
-    gender: raw?.gender || "Unisex",
+    gender: inferGender(raw),
     condition: raw?.condition || "Novo",
     ref: raw?.ref || raw?.slug || String(raw?.id ?? ""),
     rating: raw?.rating ?? 4.7,
