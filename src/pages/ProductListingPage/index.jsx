@@ -7,10 +7,11 @@ import "./ProductListingPage.css";
 
 const DEFAULT_BRAND_OPTIONS = [
   "Adidas",
-  "Balenciaga",
-  "K-Swiss",
+  "Beats",
   "Nike",
   "Puma",
+  "Supreme",
+  "Vans",
 ];
 
 const FALLBACK_CATEGORY_OPTIONS = [

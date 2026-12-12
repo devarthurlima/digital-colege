@@ -9,7 +9,6 @@ export const API_BASE_URL = (
 
 const KNOWN_BRANDS = [
   { label: "Adidas", patterns: ["adidas"] },
-  { label: "Balenciaga", patterns: ["balenciaga"] },
   { label: "K-Swiss", patterns: ["k-swiss", "k swiss", "kswiss"] },
   { label: "Nike", patterns: ["nike", "air jordan", "jordan"] },
   { label: "Puma", patterns: ["puma"] },
@@ -26,10 +25,15 @@ function matchesWholeWord(text, pattern) {
   return regex.test(text);
 }
 
-function inferBrand(raw) {
+function inferBrand(raw, localMatch = null) {
   if (typeof raw?.brand === "string" && raw.brand.trim()) {
     return raw.brand.trim();
   }
+
+  if (typeof localMatch?.brand === "string" && localMatch.brand.trim()) {
+    return localMatch.brand.trim();
+  }
+
   const haystack = `${raw?.name || ""} ${raw?.description || ""}`
     .toLowerCase()
     .normalize("NFD")
@@ -251,7 +255,7 @@ export function normalizeProduct(raw, categoryMap = null) {
     id: raw?.id,
     name: raw?.name || "Produto Digital Store",
     slug: raw?.slug || slugify(raw?.name || ""),
-    brand: inferBrand(raw),
+    brand: inferBrand(raw, localMatch),
     category: categoryName,
     categoryIds,
     gender: inferGender(raw, localMatch),
