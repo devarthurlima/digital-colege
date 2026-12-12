@@ -251,18 +251,29 @@ export default function ProductListingPage() {
 
     if (selectedBrands.length > 0) {
       list = list.filter((item) => {
+        const normalizedItemBrand = normalizeText(item.brand || "");
         const searchable = normalizeText(
-          `${item.brand || ""} ${item.name || ""} ${item.description || ""}`,
+          `${item.name || ""} ${item.description || ""}`,
         );
-        const compactSearchable = searchable.replace(/[-\s]/g, "");
 
         return selectedBrands.some((brand) => {
           const normalizedBrand = normalizeText(brand);
-          const compactBrand = normalizedBrand.replace(/[-\s]/g, "");
-          return (
-            searchable.includes(normalizedBrand) ||
-            compactSearchable.includes(compactBrand)
+          if (normalizedItemBrand) {
+            return (
+              normalizedItemBrand === normalizedBrand ||
+              normalizedItemBrand.replace(/[-\s]/g, "") ===
+                normalizedBrand.replace(/[-\s]/g, "")
+            );
+          }
+
+          const escaped = normalizedBrand.replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&",
           );
+          const wordRegex = new RegExp(
+            `(^|[^a-z0-9])${escaped}($|[^a-z0-9])`,
+          );
+          return wordRegex.test(searchable);
         });
       });
     }

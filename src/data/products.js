@@ -83,7 +83,7 @@ export const products = [
     price: 329.9,
     priceDiscount: null,
     description:
-      "Silhueta icônica em branco com detalhes contrastantes e espuma de alta absorção de impacto.",
+      "Silhueta icônica em branco com detalhes contrastantes e tecnologia React de alta absorção de impacto.",
     sizes: ["38", "39", "40", "41", "42"],
     colors: ["#FFFFFF", "#1F1F1F", "#E63946"],
   },

@@ -20,6 +20,12 @@ const KNOWN_BRANDS = [
   { label: "New Balance", patterns: ["new balance"] },
 ];
 
+function matchesWholeWord(text, pattern) {
+  const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`, "i");
+  return regex.test(text);
+}
+
 function inferBrand(raw) {
   if (typeof raw?.brand === "string" && raw.brand.trim()) {
     return raw.brand.trim();
@@ -30,7 +36,7 @@ function inferBrand(raw) {
     .replace(/[\u0300-\u036f]/g, "");
 
   const matched = KNOWN_BRANDS.find((entry) =>
-    entry.patterns.some((pattern) => haystack.includes(pattern)),
+    entry.patterns.some((pattern) => matchesWholeWord(haystack, pattern)),
   );
 
   return matched ? matched.label : "";
