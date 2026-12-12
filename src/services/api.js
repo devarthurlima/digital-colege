@@ -8,7 +8,6 @@ export const API_BASE_URL = (
 ).replace(/\/+$/, "");
 
 const KNOWN_BRANDS = [
-  { label: "Adidas", patterns: ["adidas"] },
   { label: "K-Swiss", patterns: ["k-swiss", "k swiss", "kswiss"] },
   { label: "Nike", patterns: ["nike", "air jordan", "jordan"] },
   { label: "Puma", patterns: ["puma"] },

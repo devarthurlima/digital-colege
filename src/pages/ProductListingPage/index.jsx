@@ -5,14 +5,7 @@ import ProductListing from "../../components/ProductListing";
 import { fetchProducts, fetchCategories } from "../../services/api";
 import "./ProductListingPage.css";
 
-const DEFAULT_BRAND_OPTIONS = [
-  "Adidas",
-  "Beats",
-  "Nike",
-  "Puma",
-  "Supreme",
-  "Vans",
-];
+const DEFAULT_BRAND_OPTIONS = ["Beats", "Nike", "Puma", "Supreme", "Vans"];
 
 const FALLBACK_CATEGORY_OPTIONS = [
   "Esporte e lazer",
@@ -165,7 +158,12 @@ export default function ProductListingPage() {
           new Set(
             res.data
               .map((item) => item.brand)
-              .filter((brand) => typeof brand === "string" && brand.trim()),
+              .filter(
+                (brand) =>
+                  typeof brand === "string" &&
+                  brand.trim() &&
+                  brand.trim().toLowerCase() !== "outra",
+              ),
           ),
         ).sort((a, b) => a.localeCompare(b, "pt-BR"));
         if (detected.length > 0) {

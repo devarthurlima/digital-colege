@@ -213,7 +213,7 @@ export const products = [
   {
     id: 10,
     name: "Calça Jogger Urban",
-    brand: "Adidas",
+    brand: "Outra",
     category: "Calças",
     categorySlug: "calcas",
     gender: "Unisex",
